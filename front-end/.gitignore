@@ -1,0 +1,13 @@
+# Dependencies
+/node_modules
+
+# Build output
+/dist
+/build
+
+# IDE configuration
+.idea/
+.vscode/
+
+# Other
+.DS_Store

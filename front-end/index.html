@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tienda Online</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            position: relative; /* Para posicionar el carrito */
+        }
+        .carrito-icono-container {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+        .carrito-icono-container .carrito-contador {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.8em;
+        }
+        header h1 {
+            text-align: center;
+            color: #4a4a4a;
+            margin: 0;
+        }
+        .filtro-categoria label {
+            margin-right: 10px;
+        }
+        .filtro-categoria select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+        }
+        #productos-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            padding: 20px;
+        }
+        .producto-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            width: 250px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden; /* Para que la imagen no se salga de los bordes redondeados */
+            display: flex;
+            flex-direction: column;
+        }
+        .producto-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover; /* Asegura que la imagen cubra el espacio sin deformarse */
+        }
+        .producto-info {
+            padding: 16px;
+        }
+        .producto-card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+        }
+        .producto-precio {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .producto-stock {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        .btn-agregar {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .btn-agregar:hover {
+            background-color: #0056b3;
+        }
+        .producto-acciones {
+            padding: 0 16px 16px;
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-edit-stock {
+            background-color: #6c757d;
+        }
+        .btn-edit-product {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        #manage-categories-btn {
+            margin-left: 10px;
+            padding: 8px;
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #create-product-btn {
+            background-color: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛍️ Tienda</h1>
+        <button id="create-product-btn" class="btn-accion">Crear Producto</button>
+        <div class="filtro-categoria">
+            <label for="categoria-select">Categorías:</label>
+            <select name="categorias" id="categoria-select"></select>
+            <button id="manage-categories-btn" title="Gestionar categorías">⚙️</button>
+        </div>
+        <div class="carrito-icono-container" id="carrito-btn">
+            <span style="font-size: 2em;">🛒</span>
+            <span class="carrito-contador" id="carrito-contador">0</span>
+        </div>
+    </header>
+    <main id="productos-container"></main>
+
+    <!-- Modal del Carrito -->
+    <div id="carrito-modal" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" id="cerrar-modal">&times;</span>
+            <h2>Tu Carrito de Compras</h2>
+            <div id="carrito-items">
+                <!-- Los productos del carrito se insertarán aquí -->
+            </div>
+            <hr>
+            <div class="carrito-total">
+                <strong>Total: <span id="carrito-total-precio">0.00€</span></strong>
+            </div>
+            <div class="carrito-acciones">
+                <button id="vaciar-carrito-btn" class="btn-accion btn-peligro">Vaciar Carrito</button>
+                <button class="btn-accion">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Editar Stock -->
+    <div id="stock-modal" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" id="cerrar-stock-modal">&times;</span>
+            <h2>Editar Stock</h2>
+            <div class="form-group">
+                <label for="stock-input">Nuevo Stock:</label>
+                <input type="number" id="stock-input" min="0">
+            </div>
+            <input type="hidden" id="stock-producto-id">
+            <button id="guardar-stock-btn" class="btn-accion">Guardar</button>
+        </div>
+    </div>
+
+    <!-- Modal para Gestionar Categorías -->
+    <div id="category-modal" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" id="cerrar-category-modal">&times;</span>
+            <h2>Gestionar Categorías</h2>
+            <div id="category-list-container">
+                <!-- Las categorías existentes se listarán aquí -->
+            </div>
+            <hr>
+            <h3>Crear Nueva Categoría</h3>
+            <div class="form-group">
+                <label for="new-category-name">Nombre de la categoría:</label>
+                <input type="text" id="new-category-name" placeholder="Ej: Libros, Ropa...">
+            </div>
+            <button id="create-category-btn" class="btn-accion">Crear</button>
+        </div>
+    </div>
+
+    <!-- Modal para Crear Producto -->
+    <div id="product-modal" class="modal">
+        <div class="modal-contenido">
+            <span class="cerrar-modal" id="cerrar-product-modal">&times;</span>
+            <h2 id="product-modal-title">Crear Nuevo Producto</h2>
+            <form id="product-form">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label for="product-name">Nombre:</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-price">Precio:</label>
+                    <input type="number" id="product-price" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-stock">Stock:</label>
+                    <input type="number" id="product-stock" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="product-image">URL de la Imagen:</label>
+                    <input type="url" id="product-image" placeholder="https://ejemplo.com/imagen.jpg">
+                </div>
+                <div class="form-group">
+                    <label for="product-category">Categoría:</label>
+                    <select id="product-category" required></select>
+                </div>
+                <button type="submit" id="save-product-btn" class="btn-accion">Guardar Producto</button>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        /* Estilos para el Modal */
+        .modal {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-contenido {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+        }
+        .cerrar-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .cerrar-modal:hover,
+        .cerrar-modal:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .carrito-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .carrito-item-info {
+            flex-grow: 1;
+            margin-left: 15px;
+        }
+        .carrito-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .carrito-total {
+            text-align: right;
+            font-size: 1.2em;
+            margin-top: 20px;
+        }
+        .carrito-item-controles {
+            display: flex;
+            align-items: center;
+        }
+        .btn-eliminar-item {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 1.5em;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+        .carrito-acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-accion {
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-peligro {
+            background-color: #dc3545;
+            color: white;
+        }
+        .category-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .btn-delete-category {
+            background: none;
+            border: none;
+            color: #dc3545;
+            cursor: pointer;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+    </style>
+
+    <script src="script.js"></script>
+</body>
+</html>
